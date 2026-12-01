@@ -3,41 +3,78 @@
 document.addEventListener("DOMContentLoaded", function () {
   const urlParams = new URLSearchParams(window.location.search);
   const imageTitle = urlParams.get("image");
+  const exhibitionId = parseInt(urlParams.get("exhibition"), 10);
 
-  const imageTitleElement = document.getElementById("imageTitle");
-  const imageYearElement = document.getElementById("imageYear");
-  const imageSizeElement = document.getElementById("imageSize");
-  const imageElement = document.getElementById("displayedImage");
-
-  imageTitleElement.textContent = imageTitle;
+  if (!imageTitle || Number.isNaN(exhibitionId)) {
+    showImageNotFound();
+    return;
+  }
 
   fetch("resources/exhibitions.json")
-    .then((response) => response.json())
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to load exhibitions (" + response.status + ")");
+      }
+      return response.json();
+    })
     .then((data) => {
-      // Find the specific exhibition containing the image with the matching title
-      const selectedExhibition = data.find((exhibit) =>
-        exhibit.images.some((image) => image.title === imageTitle)
+      const selectedExhibition = data.find(
+        (exhibit) => exhibit.id === exhibitionId
       );
+      const selectedImage =
+        selectedExhibition &&
+        selectedExhibition.images.find((image) => image.title === imageTitle);
 
-      // Find the specific image within the selected exhibition
-      const selectedImage = selectedExhibition.images.find(
-        (image) => image.title === imageTitle
-      );
+      if (!selectedImage) {
+        showImageNotFound();
+        return;
+      }
 
-      // Set the image details in the HTML elements
-      imageYearElement.textContent = selectedImage.year;
-      imageSizeElement.textContent = selectedImage.size;
+      document.getElementById("imageTitle").textContent = selectedImage.title;
+      document.getElementById("imageYear").textContent = selectedImage.year;
+      document.getElementById("imageSize").textContent = selectedImage.size;
+
+      const imageElement = document.getElementById("displayedImage");
+      imageElement.hidden = false;
       imageElement.src = selectedImage.path;
       imageElement.alt = selectedImage.title;
 
-      // Create the back link
       const backLink = document.createElement("a");
       backLink.textContent = "Back to Exhibition";
-      backLink.href = `exhibition.html?exhibition=${selectedExhibition.id}`;
-
-      // Append the back link to a suitable element in your HTML layout
-      const backLinkContainer = document.getElementById("backLinkContainer");
-      backLinkContainer.appendChild(backLink);
+      backLink.href = "exhibition.html?exhibition=" + selectedExhibition.id;
+      document.getElementById("backLinkContainer").appendChild(backLink);
     })
-    .catch((error) => console.error("Error fetching image data:", error));
+    .catch((error) => {
+      console.error("Error fetching image data:", error);
+      showImageNotFound();
+    });
 });
+
+function showImageNotFound() {
+  const title = document.getElementById("imageTitle");
+  const year = document.getElementById("imageYear");
+  const size = document.getElementById("imageSize");
+  const image = document.getElementById("displayedImage");
+  const backLinkContainer = document.getElementById("backLinkContainer");
+
+  if (title) {
+    title.textContent = "Not found";
+  }
+  if (year) {
+    year.hidden = true;
+  }
+  if (size) {
+    size.hidden = true;
+  }
+  if (image) {
+    image.removeAttribute("src");
+    image.alt = "";
+    image.hidden = true;
+  }
+  if (backLinkContainer && !backLinkContainer.querySelector("a")) {
+    const link = document.createElement("a");
+    link.href = "index.html";
+    link.textContent = "Back to the start page";
+    backLinkContainer.appendChild(link);
+  }
+}
