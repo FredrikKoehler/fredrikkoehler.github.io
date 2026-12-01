@@ -138,6 +138,13 @@ p {
   padding-bottom: 100px;
 }
 
+#footer img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 20px;
+}
+
 #image img {
   display: block;
   margin-left: auto;
@@ -211,7 +218,6 @@ h2 {
 
 .image-gallery > li,
 .exhibition-image-gallery > li {
-  flex-grow: 1 1 auto; /* or flex: auto; */
   /* height: 600px; */
   flex-basis: 500px; /* width: 350px; */
   position: relative;

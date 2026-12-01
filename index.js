@@ -20,18 +20,34 @@ navLinks.forEach((link) => {
 
 document.addEventListener("DOMContentLoaded", function () {
   fetch("resources/cv.md")
-    .then((response) => response.text())
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to load CV (" + response.status + ")");
+      }
+      return response.text();
+    })
     .then((markdown) => {
       // Converting Markdown to HTML using marked.js
       const peterIntro = document.getElementById("peterCV");
       peterIntro.innerHTML = marked.parse(markdown);
     })
-    .catch((err) => console.error("Error fetching Markdown file:", err));
+    .catch((err) => {
+      console.error("Error fetching Markdown file:", err);
+      const peterIntro = document.getElementById("peterCV");
+      if (peterIntro) {
+        peterIntro.textContent = "The CV could not be loaded.";
+      }
+    });
 });
 
 document.addEventListener("DOMContentLoaded", function () {
   fetch("resources/exhibitions.json")
-    .then((response) => response.json())
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to load exhibitions (" + response.status + ")");
+      }
+      return response.json();
+    })
     .then((data) => {
       const gallery = document.querySelector(".image-gallery");
 
@@ -67,7 +83,16 @@ document.addEventListener("DOMContentLoaded", function () {
         gallery.appendChild(li);
       });
     })
-    .catch((error) => console.error("Error fetching gallery data:", error));
+    .catch((error) => {
+      console.error("Error fetching gallery data:", error);
+      const gallery = document.querySelector(".image-gallery");
+      if (gallery && !document.getElementById("galleryLoadError")) {
+        const message = document.createElement("p");
+        message.id = "galleryLoadError";
+        message.textContent = "Exhibitions could not be loaded.";
+        gallery.insertAdjacentElement("afterend", message);
+      }
+    });
 });
 
 function changeActiveSection() {
