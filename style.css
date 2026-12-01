@@ -34,8 +34,10 @@ a:active {
 }
 
 .page-name {
-  position: fixed; /*left: 50%;*/
-  width: 100%;
+  position: fixed;
+  left: 10%;
+  right: 10%;
+  width: auto;
   font-size: 35px;
   padding-top: 50px;
   padding-bottom: 35px;
@@ -52,11 +54,19 @@ a:active {
 
 .page-name h1 {
   font-size: 55px;
+  width: max-content;
+  white-space: nowrap;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .nav {
-  position: fixed; /*left: 50%;*/
-  width: 100%;
+  position: fixed;
+  left: 10%;
+  right: 10%;
+  width: auto;
+  margin: 0;
   height: 5%;
   top: 130px;
   z-index: 9;
@@ -65,7 +75,6 @@ a:active {
   padding-top: 10px;
   opacity: 1;
   background-color: white;
-  margin: 0px 10% 0;
   /*background-image: url("nav_picture.jpg");*/
 }
 
